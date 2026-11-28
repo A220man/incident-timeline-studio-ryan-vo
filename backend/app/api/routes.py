@@ -32,7 +32,7 @@ class ReviewInput(BaseModel):
     status: Literal['unreviewed', 'relevant', 'benign']
     note: str = Field(default='', max_length=4000)
     version: int = Field(ge=1, strict=True)
-    tags: List[str] = Field(default=[], max_length=10)
+    tags: List[str] | None = Field(default=None, max_length=10)
 
 class BulkReviewRequest(BaseModel):
     event_ids: List[str] = Field(min_length=1, max_length=1000)
