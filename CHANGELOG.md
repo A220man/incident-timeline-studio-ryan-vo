@@ -1,6 +1,17 @@
 # Changelog
 
+## 1.14.0 — work-in-progress checkpoint
+
+Partial code published for continued development. Known issues: STATUS.md.
+
 ## 1.13.0 — work-in-progress checkpoint
+## 1.13.1 — work-in-progress checkpoint
+
+- Added tag filtering support across backend and frontend:
+  - Backend: `tag` parameter in `list_events` API endpoint and `catalog.list_events`
+  - Frontend: Tag filter dropdown in Timeline component, wired through `api.ts` and `App.tsx`
+  - All 80 existing tests pass without regression"
+
 
 Partial code published for continued development. Known issues: STATUS.md.
 
