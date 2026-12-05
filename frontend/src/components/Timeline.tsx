@@ -3,7 +3,7 @@ import { api } from '../api';
 import type { Event, Page } from '../types';
 
 function Decision({event,id,disabled,onSaved}:{event:Event;id:string;disabled:boolean;onSaved:()=>void}) {
- const [status,setStatus]=useState(event.review_status),[note,setNote]=useState(event.review_note),[tags,setTags]=useState(event.tags?.join(', ')||''),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ const [status,setStatus]=useState(event.review_status),[note,setNote]=useState(event.review_note),[tags,setTags]=useState(event.tags?.join(', ')||''),[busy,setBusy]=useState(false),[error,setError]=useState(''),[tag,setTag]=useState('');
  async function save(){setBusy(true);setError('');try{const tagList=tags.split(',').map(t=>t.trim()).filter(Boolean);await api.review(id,event,status,note,tagList);onSaved();}catch(e){setError(String(e));}finally{setBusy(false);}}
  return <details><summary>Review decision and provenance</summary><div className="form-grid"><label>Decision<select aria-label="Decision" value={status} disabled={disabled} onChange={e=>setStatus(e.target.value as Event['review_status'])}><option value="unreviewed">Unreviewed</option><option value="relevant">Relevant</option><option value="benign">Benign</option></select></label>
   <label>Analyst note<textarea value={note} maxLength={4000} disabled={disabled} onChange={e=>setNote(e.target.value)}/></label>
@@ -48,7 +48,7 @@ function BulkActionBar({id,selectedIds,disabled,onSaved,totalFiltered}:{id:strin
  </div>;
 }
 
-export function Timeline({id,data,offset,onOffset,query,onQuery,status,onStatus,severity,onSeverity,component,onComponent,components,disabled,onSaved}:{id:string;data:Page<Event>|null;offset:number;onOffset:(n:number)=>void;query:string;onQuery:(v:string)=>void;status:string;onStatus:(v:string)=>void;severity:string;onSeverity:(v:string)=>void;component:string;onComponent:(v:string)=>void;components:{component_id:string;size:number;start:string;end:string;duration_seconds:number}[];disabled:boolean;onSaved:()=>void}) {
+export function Timeline({id,data,offset,onOffset,query,onQuery,status,onStatus,severity,onSeverity,component,onComponent,onTag,components,disabled,onSaved}:{id:string;data:Page<Event>|null;offset:number;onOffset:(n:number)=>void;query:string;onQuery:(v:string)=>void;status:string;onStatus:(v:string)=>void;severity:string;onSeverity:(v:string)=>void;component:string;onComponent:(v:string)=>void;onTag:(v:string)=>void;components:{component_id:string;size:number;start:string;end:string;duration_seconds:number}[];disabled:boolean;onSaved:()=>void}) {
  const [selectedIds,setSelectedIds]=useState<string[]>([]);
  const totalFiltered=data?.total??0;
  const toggleSelect=(eventId:string)=>setSelectedIds(prev=>prev.includes(eventId)?prev.filter(id=>id!==eventId):[...prev,eventId]);
@@ -60,7 +60,8 @@ export function Timeline({id,data,offset,onOffset,query,onQuery,status,onStatus,
   <div className="form-grid"><label>Search evidence<input value={query} onChange={e=>onQuery(e.target.value)} placeholder="Message, source, actor or host"/></label>
    <label>Review filter<select aria-label="Review filter" value={status} onChange={e=>onStatus(e.target.value)}><option value="">All decisions</option><option value="unreviewed">Unreviewed</option><option value="relevant">Relevant</option><option value="benign">Benign</option></select></label>
    <label>Severity filter<select aria-label="Severity filter" value={severity} onChange={e=>onSeverity(e.target.value)}><option value="">All severities</option><option value="critical">Critical</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option><option value="info">Info</option><option value="debug">Debug</option><option value="unknown">Unknown</option></select></label>
-   <label>Component filter<select aria-label="Component filter" value={component} onChange={e=>onComponent(e.target.value)}><option value="">All components</option>{components.map(c=><option key={c.component_id} value={c.component_id}>Component {c.component_id.slice(0,8)} ({c.size} events, {c.duration_seconds}s)</option>)}</select></label></div>
+   <label>Component filter<select aria-label="Component filter" value={component} onChange={e=>onComponent(e.target.value)}><option value="">All components</option>{components.map(c=><option key={c.component_id} value={c.component_id}>Component {c.component_id.slice(0,8)} ({c.size} events, {c.duration_seconds}s)</option>)}</select></label>
+   <label>Tag filter<input value={tag} onChange={e=>onTag(e.target.value)} placeholder="Tag" aria-label="Tag filter"/></label></div>
   {!data?.items.length&&<p className="empty">No events match. Import evidence or change the filters.</p>}
   <BulkActionBar id={id} selectedIds={selectedIds} disabled={disabled} onSaved={clearSelection} totalFiltered={totalFiltered}/>
   <ol className="timeline">{data?.items.map(event=><li key={event.id}><label className="event-row"><input type="checkbox" checked={selectedIds.includes(event.id)} onChange={()=>toggleSelect(event.id)} aria-label={`Select event ${event.id}`} disabled={disabled}/><div className="event-content"><div className="event-heading"><time>{event.timestamp}</time><span className={`badge ${event.severity}`}>{event.severity}</span><span className="badge">{event.review_status}</span></div>
