@@ -304,3 +304,37 @@ def test_single_event_review_empty_tags(client):
     # Verify tags persisted as empty array
     event_after = client.get(f'/api/incidents/{id}/events').json()['items'][0]
     assert event_after['tags'] == []
+
+
+def test_tag_filtering_api(client):
+    """Test that the API tag filter parameter works correctly."""
+    id = incident(client)['id']
+    upload(client, id)
+    
+    # Get all events first
+    all_events = client.get(f'/api/incidents/{id}/events').json()['items']
+    assert len(all_events) >= 1
+    
+    # Find an event with tags
+    tagged_events = [e for e in all_events if e['tags']]
+    if not tagged_events:
+        # No events have tags yet, so tag filter should return empty
+        r = client.get(f'/api/incidents/{id}/events?tag=anytag')
+        assert r.status_code == 200
+        assert r.json()['total'] == 0
+        return
+    
+    # Use the first tagged event's first tag
+    first_tag = tagged_events[0]['tags'][0]
+    
+    # Filter by that tag
+    r = client.get(f'/api/incidents/{id}/events?tag={first_tag}')
+    assert r.status_code == 200, r.text
+    filtered = r.json()
+    
+    # Should find at least the event we filtered by
+    assert filtered['total'] >= 1, f"Expected at least 1 event with tag '{first_tag}', got {filtered['total']}"
+    
+    # All returned events should have the tag
+    for event in filtered['items']:
+        assert first_tag in event['tags'], f"Event {event['id']} should have tag '{first_tag}', has {event['tags']}"
