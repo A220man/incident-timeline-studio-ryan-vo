@@ -80,7 +80,12 @@ def list_events(db: Database, id: str, limit: int = 200, offset: int = 0,
         else:
             return {'items': [], 'total': 0, 'limit': limit, 'offset': offset}
     if tag:
-        clauses.append("INSTR(tags, ?) > 0"); params.append(tag)
+        # Split comma-separated tags and add INSTR clause for each
+        tags = [t.strip() for t in tag.split(",") if t.strip()]
+        if tags:
+            for t in tags:
+                clauses.append("INSTR(tags, ?) > 0")
+                params.append(t)
     where = ' AND '.join(clauses)
     rows = db.query(f'SELECT * FROM events WHERE {where} ORDER BY timestamp,id LIMIT ? OFFSET ?', (*params, limit, offset))
     total = db.query_one(f'SELECT COUNT(*) AS n FROM events WHERE {where}', params)['n']
