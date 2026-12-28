@@ -24,7 +24,7 @@ Tests: `backend/tests/test_api.py`, `frontend/src/tests/timeline.test.tsx`
 
 ### continue-implementation — Continue implementation and resolve known failures
 
-Status: in_progress
+Status: done
 
 Acceptance:
 - Run checks, fix failures, and implement the next planned feature
